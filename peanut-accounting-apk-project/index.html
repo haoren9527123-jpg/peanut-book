@@ -10,20 +10,26 @@
   <link rel="icon" href="icon.png" />
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
       margin: 0;
       padding: 0;
       background: #f4f6f8;
       color: #1f2937;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      padding-bottom: 74px;
+    }
+    body {
+      padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
     }
     .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
       background: #ffffff;
-      height: 50px;
+      padding-top: env(safe-area-inset-top, 0px);
+      height: calc(50px + env(safe-area-inset-top, 0px));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -34,21 +40,29 @@
     }
     .topbar .back-btn {
       position: absolute;
-      left: 12px;
+      left: 10px;
+      bottom: 8px;
       font-size: 15px;
       color: #16a34a;
       font-weight: 600;
       padding: 6px 8px;
       cursor: pointer;
     }
-    .container { padding: 14px; }
+    .container {
+      width: 100%;
+      max-width: 100%;
+      padding: 12px;
+      overflow-x: hidden;
+    }
     .hidden { display: none !important; }
     .card {
       background: #ffffff;
       border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.045);
+      width: 100%;
+      overflow: hidden;
     }
     .date-header { text-align: center; margin-bottom: 12px; }
     .date-pill {
@@ -68,9 +82,10 @@
       font-size: 14px;
       font-weight: 600;
       text-align: center;
-      padding: 11px 10px;
+      padding: 10px 8px;
       border-radius: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      word-break: break-all;
     }
     .btn-green {
       width: 100%;
@@ -85,17 +100,7 @@
       cursor: pointer;
     }
     .btn-green:active { background: #15803d; }
-    .btn-outline {
-      background: #fff;
-      color: #374151;
-      border: 1px solid #d1d5db;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .empty-card { text-align: center; padding: 38px 16px; color: #9ca3af; }
+    .empty-card { text-align: center; padding: 36px 14px; color: #9ca3af; }
     .empty-title { font-size: 16px; font-weight: 600; color: #4b5563; margin-bottom: 6px; }
     .empty-desc { font-size: 13px; line-height: 1.6; }
 
@@ -103,35 +108,38 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       cursor: pointer;
     }
-    .farmer-name { font-size: 18px; font-weight: 700; color: #111827; margin-bottom: 4px; }
-    .farmer-sub { font-size: 13px; color: #6b7280; }
+    .farmer-left { min-width: 0; flex: 1; }
+    .farmer-name { font-size: 17px; font-weight: 700; color: #111827; margin-bottom: 4px; word-break: break-all; }
+    .farmer-sub { font-size: 12px; color: #6b7280; word-break: break-all; }
     .farmer-right { text-align: right; flex-shrink: 0; }
-    .farmer-cost { font-size: 19px; font-weight: 700; color: #16a34a; margin-bottom: 4px; }
-    .action-row { display: flex; align-items: center; justify-content: flex-end; gap: 12px; font-size: 12px; }
+    .farmer-cost { font-size: 18px; font-weight: 700; color: #16a34a; margin-bottom: 4px; }
+    .action-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 12px; }
     .edit-tag { color: #9ca3af; }
     .del-btn { color: #ef4444; padding: 2px 4px; }
 
-    .row-line { display: flex; align-items: center; margin-bottom: 14px; }
-    .label { font-size: 16px; font-weight: 600; width: 58px; flex-shrink: 0; }
+    .row-line { display: flex; align-items: center; margin-bottom: 12px; width: 100%; }
+    .label { font-size: 15px; font-weight: 600; width: 52px; flex-shrink: 0; }
     .section-title { font-size: 15px; font-weight: 700; margin: 10px 0; color: #111827; }
-    .bag-row { display: flex; align-items: center; margin-bottom: 10px; }
-    .bag-label { font-size: 15px; width: 66px; color: #374151; flex-shrink: 0; }
+    .bag-row { display: flex; align-items: center; margin-bottom: 10px; width: 100%; }
+    .bag-label { font-size: 14px; width: 60px; color: #374151; flex-shrink: 0; }
     .input-box {
       flex: 1;
+      min-width: 0;
       border: 1.5px solid #d1d5db;
       border-radius: 10px;
       height: 42px;
-      padding: 0 12px;
+      padding: 0 10px;
       font-size: 16px;
       background: #f9fafb;
       color: #111827;
       outline: none;
     }
     .input-box:focus { border-color: #16a34a; background: #fff; }
-    .unit { font-size: 14px; color: #6b7280; margin-left: 8px; flex-shrink: 0; }
-    .del-bag { color: #ef4444; font-size: 18px; padding: 4px 10px; cursor: pointer; }
+    .unit { font-size: 13px; color: #6b7280; margin-left: 6px; flex-shrink: 0; }
+    .del-bag { color: #ef4444; font-size: 18px; padding: 4px 8px; cursor: pointer; flex-shrink: 0; }
     .add-bag-btn {
       border: 1.5px dashed #9ca3af;
       border-radius: 10px;
@@ -143,19 +151,19 @@
       margin: 8px 0 14px;
       cursor: pointer;
     }
-    .gross-tip { font-size: 12px; color: #f97316; font-weight: 600; margin-left: 10px; flex-shrink: 0; }
-    .stepper { display: flex; margin-left: auto; border: 1.5px solid #d1d5db; border-radius: 8px; overflow: hidden; flex-shrink: 0; }
-    .step-btn { width: 38px; height: 38px; line-height: 36px; text-align: center; font-size: 20px; background: #f3f4f6; cursor: pointer; user-select: none; }
+    .gross-tip { font-size: 12px; color: #f97316; font-weight: 600; margin-left: 8px; flex-shrink: 0; }
+    .stepper { display: flex; margin-left: 8px; border: 1.5px solid #d1d5db; border-radius: 8px; overflow: hidden; flex-shrink: 0; }
+    .step-btn { width: 34px; height: 38px; line-height: 36px; text-align: center; font-size: 19px; background: #f3f4f6; cursor: pointer; user-select: none; }
     .step-btn:first-child { border-right: 1.5px solid #d1d5db; }
     .summary-bar {
       background: #f97316;
       color: #fff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       text-align: center;
-      padding: 13px 10px;
+      padding: 12px 8px;
       border-radius: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       box-shadow: 0 4px 12px rgba(249,115,22,0.22);
     }
     .summary-sub { font-size: 12px; font-weight: 400; margin-top: 4px; opacity: 0.94; }
@@ -164,29 +172,29 @@
     .card-title { font-size: 15px; font-weight: 700; color: #111827; margin-bottom: 10px; }
     .card-head .card-title { margin-bottom: 0; }
     .edit-link { font-size: 13px; color: #2563eb; cursor: pointer; }
-    .inline-form { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .input-mini { width: 82px; height: 40px; border: 1.5px solid #d1d5db; border-radius: 10px; padding: 0 10px; font-size: 16px; background: #f9fafb; }
-    .formula-text { font-size: 14px; color: #374151; }
-    .weigh-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; }
-    .weigh-item { flex: 1; }
+    .inline-form { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .input-mini { width: 78px; min-width: 0; height: 40px; border: 1.5px solid #d1d5db; border-radius: 10px; padding: 0 8px; font-size: 15px; background: #f9fafb; }
+    .formula-text { font-size: 13px; color: #374151; }
+    .weigh-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 5px; width: 100%; }
+    .weigh-item { flex: 1; min-width: 0; }
     .mini-label { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
-    .input-weigh { width: 100%; height: 40px; border: 1.5px solid #d1d5db; border-radius: 10px; padding: 0 8px; font-size: 16px; background: #f9fafb; }
-    .op { font-size: 18px; font-weight: 700; padding-bottom: 9px; color: #4b5563; }
-    .weigh-result { text-align: right; min-width: 82px; padding-bottom: 2px; }
-    .net-kg { font-size: 15px; font-weight: 700; color: #16a34a; }
-    .net-jin { font-size: 12px; color: #6b7280; }
+    .input-weigh { width: 100%; min-width: 0; height: 40px; border: 1.5px solid #d1d5db; border-radius: 10px; padding: 0 6px; font-size: 15px; background: #f9fafb; }
+    .op { font-size: 16px; font-weight: 700; padding-bottom: 9px; color: #4b5563; flex-shrink: 0; }
+    .weigh-result { text-align: right; min-width: 72px; flex-shrink: 0; padding-bottom: 2px; }
+    .net-kg { font-size: 14px; font-weight: 700; color: #16a34a; }
+    .net-jin { font-size: 11px; color: #6b7280; }
 
     .gradient-card {
       background: linear-gradient(135deg, #16a34a 0%, #65a30d 45%, #f97316 100%);
       color: #fff;
       border-radius: 16px;
-      padding: 18px 14px;
-      margin-bottom: 14px;
+      padding: 16px 12px;
+      margin-bottom: 12px;
       text-align: center;
       box-shadow: 0 6px 18px rgba(22,163,74,0.22);
     }
-    .result-profit { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
-    .result-sub { font-size: 13px; opacity: 0.95; }
+    .result-profit { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .result-sub { font-size: 12px; opacity: 0.95; }
     .result-sub-tip { font-size: 11px; opacity: 0.86; margin-top: 4px; }
 
     .month-picker {
@@ -198,38 +206,37 @@
       border-radius: 12px;
       font-size: 16px;
       font-weight: 700;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.04);
       color: #111827;
     }
     .hero-label { font-size: 14px; opacity: 0.92; }
-    .hero-value { font-size: 32px; font-weight: 800; margin: 6px 0 14px; }
+    .hero-value { font-size: 30px; font-weight: 800; margin: 6px 0 12px; }
     .hero-sub-row { display: flex; justify-content: space-around; align-items: center; border-top: 1px solid rgba(255,255,255,0.32); padding-top: 12px; }
-    .hero-sub-item { flex: 1; }
+    .hero-sub-item { flex: 1; min-width: 0; }
     .divider { width: 1px; height: 28px; background: rgba(255,255,255,0.32); }
     .sub-label { font-size: 12px; opacity: 0.88; }
-    .sub-val { font-size: 16px; font-weight: 700; margin-top: 2px; }
+    .sub-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
 
-    .table-card { padding: 6px 12px; }
-    .table-row { display: flex; align-items: center; padding: 12px 2px; font-size: 14px; }
+    .table-card { padding: 6px 10px; }
+    .table-row { display: flex; align-items: center; padding: 11px 2px; font-size: 13px; }
     .table-header { font-weight: 700; color: #4b5563; border-bottom: 1.5px solid #e5e7eb; }
     .table-body { border-bottom: 1px solid #f3f4f6; cursor: pointer; }
     .table-body:last-child { border-bottom: none; }
-    .col-date { width: 20%; }
+    .col-date { width: 19%; }
     .col-num { width: 27%; text-align: center; color: #374151; }
-    .col-profit { width: 26%; text-align: right; font-weight: 700; }
+    .col-profit { width: 27%; text-align: right; font-weight: 700; }
     .unsettled-tag { font-size: 10px; color: #d97706; background: #fef3c7; padding: 1px 4px; border-radius: 4px; display: inline-block; margin-top: 2px; }
     .pos { color: #16a34a; }
     .neg { color: #ef4444; }
-
-    .backup-bar { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
 
     .tabbar {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      height: 58px;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      height: calc(58px + env(safe-area-inset-bottom, 0px));
       background: #fff;
       border-top: 1px solid #e5e7eb;
       display: flex;
@@ -292,14 +299,14 @@
 
       <div class="row-line">
         <span class="label">除土：</span>
-        <input id="dirtJin" class="input-box" style="max-width:130px" type="number" step="0.1" inputmode="decimal" placeholder="0（不扣留空）" oninput="recalcAdd()" />
+        <input id="dirtJin" class="input-box" type="number" step="0.1" inputmode="decimal" placeholder="0（不扣留空）" oninput="recalcAdd()" />
         <span class="unit">斤</span>
         <span id="grossTip" class="gross-tip hidden"></span>
       </div>
 
       <div class="row-line" style="margin-bottom:0">
         <span class="label">单价：</span>
-        <input id="pricePerJin" class="input-box" style="max-width:105px" type="number" step="0.01" inputmode="decimal" placeholder="元/斤" oninput="recalcAdd()" />
+        <input id="pricePerJin" class="input-box" type="number" step="0.01" inputmode="decimal" placeholder="元/斤" oninput="recalcAdd()" />
         <span class="unit">元/斤</span>
         <div class="stepper">
           <div class="step-btn" onclick="stepPrice(-0.1)">−</div>
@@ -309,7 +316,7 @@
     </div>
 
     <div class="summary-bar">
-      <div id="addSummaryMain">共 0 包　净重 0.0 斤　总额 0.0 元</div>
+      <div id="addSummaryMain">共 0 包 净重 0.0 斤 总额 0.0 元</div>
       <div id="addSummarySub" class="summary-sub hidden"></div>
     </div>
     <button class="btn-green" id="saveFarmerBtn" onclick="saveFarmer()">保存这一家</button>
@@ -356,20 +363,20 @@
       <div class="card-title">工厂单价（按斤计算）</div>
       <div class="inline-form">
         <input id="factoryPricePerJin" class="input-mini" type="number" step="0.01" inputmode="decimal" placeholder="元/斤" oninput="recalcSettle()" />
-        <span class="formula-text" id="factoryIncomeText">元/斤　卖厂收入 0.0 元</span>
+        <span class="formula-text" id="factoryIncomeText">元/斤 卖厂收入 0.0 元</span>
       </div>
     </div>
 
     <div class="gradient-card">
       <div class="result-profit" id="settleProfitText">本批净利润：+0.0 元</div>
-      <div class="result-sub" id="settleSubText">出米率：0.0%　｜　收购成本：¥0.0</div>
+      <div class="result-sub" id="settleSubText">出米率：0.0% ｜ 收购成本：¥0.0</div>
       <div class="result-sub-tip" id="settleTipText">当日收货：0.0 斤（卖厂收入 + 磕米补贴 − 收购成本）</div>
     </div>
 
     <button class="btn-green" onclick="saveSettlement()">保存今日结算</button>
   </div>
 
-  <!-- 4. 每日月度统计页（固定4列，无补贴列，无导出） -->
+  <!-- 4. 每日月度统计页（固定4列，无补贴列，无备份按钮） -->
   <div id="view-stats" class="container hidden">
     <input id="statsMonthInput" type="month" class="month-picker" onchange="loadStats(this.value)" />
     <div class="gradient-card">
@@ -396,11 +403,6 @@
         <span class="col-profit">利润</span>
       </div>
       <div id="statsTableBody"></div>
-    </div>
-
-    <div class="backup-bar">
-      <button class="btn-outline" onclick="copyBackup()">复制备份数据</button>
-      <button class="btn-outline" onclick="restoreBackup()">粘贴恢复数据</button>
     </div>
   </div>
 
@@ -567,7 +569,7 @@
       }
       listEl.innerHTML = day.farmers.map(f => `
         <div class="card farmer-card" onclick="openEditFarmer('${today}', '${f.id}')">
-          <div>
+          <div class="farmer-left">
             <div class="farmer-name">${escapeHtml(f.name)}</div>
             <div class="farmer-sub">${f.bagCount} 包 · ${Number(f.totalJin).toFixed(1)} 斤${f.dirtJin > 0 ? ' (已除土' + f.dirtJin + '斤)' : ''} · ${f.pricePerJin}元/斤</div>
           </div>
@@ -673,7 +675,7 @@
       const total = r1(net * price);
 
       document.getElementById('addSummaryMain').textContent =
-        `共 ${cnt} 包　净重 ${net.toFixed(1)} 斤　总额 ${total.toFixed(1)} 元`;
+        `共 ${cnt} 包 净重 ${net.toFixed(1)} 斤 总额 ${total.toFixed(1)} 元`;
       const gTip = document.getElementById('grossTip');
       const sSub = document.getElementById('addSummarySub');
       if (dirt > 0) {
@@ -768,9 +770,9 @@
       document.getElementById('subsidyFormula').textContent = `袋 × ${currentSubsidyPerBag}元/袋 = +${subsidyIncome.toFixed(1)}元`;
       document.getElementById('netKgText').textContent = `${netKg.toFixed(1)} kg`;
       document.getElementById('netJinText').textContent = `(${netJin.toFixed(1)} 斤)`;
-      document.getElementById('factoryIncomeText').textContent = `元/斤　卖厂收入 ${factoryIncome.toFixed(1)} 元`;
+      document.getElementById('factoryIncomeText').textContent = `元/斤 卖厂收入 ${factoryIncome.toFixed(1)} 元`;
       document.getElementById('settleProfitText').textContent = `本批净利润：${profit >= 0 ? '+' : ''}${profit.toFixed(1)} 元`;
-      document.getElementById('settleSubText').textContent = `出米率：${yieldRate.toFixed(1)}%　｜　收购成本：¥${settlePurchaseCost.toFixed(1)}`;
+      document.getElementById('settleSubText').textContent = `出米率：${yieldRate.toFixed(1)}% ｜ 收购成本：¥${settlePurchaseCost.toFixed(1)}`;
       document.getElementById('settleTipText').textContent = `当日收货：${settlePurchaseJin.toFixed(1)} 斤（卖厂收入 + 磕米补贴 − 收购成本）`;
     }
 
@@ -856,7 +858,7 @@
             <div class="card">
               <div style="font-size:17px;font-weight:700;margin-bottom:6px">${escapeHtml(f.name)}</div>
               <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px">
-                <span>${f.bagCount} 包　｜　${pkg} 元/kg</span>
+                <span>${f.bagCount} 包 ｜ ${pkg} 元/kg</span>
                 <span style="color:#16a34a;font-weight:700">成本 ¥${Number(f.totalCost).toFixed(1)}</span>
               </div>
               <div style="font-size:12px;color:#6b7280">单价 ${f.pricePerJin}元/斤 · 净重 ${Number(f.totalJin).toFixed(1)}斤（${bagsText}）</div>
@@ -883,39 +885,6 @@
         sCard.classList.add('hidden');
       }
       showView('detail', `${Number(p[1])}月${Number(p[2])}日 详情`, true, false);
-    }
-
-    // ---------- Backup / Restore ----------
-    function copyBackup() {
-      const payload = JSON.stringify({
-        records: getAllRecords(),
-        defaultSubsidy: getDefaultSubsidy(),
-        exportedAt: new Date().toISOString()
-      });
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(payload).then(() => {
-          showToast('备份已复制，快发到微信文件传输助手保存');
-        }).catch(() => prompt('长按全选复制下方备份文字：', payload));
-      } else {
-        prompt('长按全选复制下方备份文字：', payload);
-      }
-    }
-
-    function restoreBackup() {
-      const raw = prompt('请粘贴之前复制的备份文字（会合并/覆盖同日期记录）：');
-      if (!raw) return;
-      try {
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed.records !== 'object') throw new Error('bad');
-        const cur = getAllRecords();
-        Object.assign(cur, parsed.records);
-        saveAllRecords(cur);
-        if (parsed.defaultSubsidy !== undefined) setDefaultSubsidy(parsed.defaultSubsidy);
-        showToast('数据恢复成功');
-        switchTab('stats');
-      } catch (e) {
-        showToast('备份格式不对，恢复失败');
-      }
     }
 
     // Start app
