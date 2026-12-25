@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#16a34a" />
+  <title>花生收购记账助手</title>
+  <link rel="icon" href="icon.png" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f4f6f8;
+      color: #1f2937;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      padding-bottom: 74px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #ffffff;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 700;
+      color: #111827;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .topbar .back-btn {
+      position: absolute;
+      left: 12px;
+      font-size: 15px;
+      color: #16a34a;
+      font-weight: 600;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+    .container { padding: 14px; }
+    .hidden { display: none !important; }
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.045);
+    }
+    .date-header { text-align: center; margin-bottom: 12px; }
+    .date-pill {
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 999px;
+      display: inline-block;
+      border: none;
+    }
+    .summary-strip {
+      background: #fff7ed;
+      border: 1.5px solid #fdba74;
+      color: #c2410c;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      padding: 11px 10px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .btn-green {
+      width: 100%;
+      background: #16a34a;
+      color: #fff;
+      font-size: 17px;
+      font-weight: 700;
+      border-radius: 12px;
+      height: 48px;
+      border: none;
+      box-shadow: 0 4px 12px rgba(22,163,74,0.24);
+      cursor: pointer;
+    }
+    .btn-green:active { background: #15803d; }
+    .btn-outline {
+      background: #fff;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .empty-card { text-align: center; padding: 38px 16px; color: #9ca3af; }
+    .empty-title { font-size: 16px; font-weight: 600; color: #4b5563; margin-bottom: 6px; }
+    .empty-desc { font-size: 13px; line-height: 1.6; }
+
+    .farmer-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .farmer-name { font-size: 18px; font-weight: 700; color: #111827; margin-bottom: 4px; }
+    .farmer-sub { font-size: 13px; color: #6b7280; }
+    .farmer-right { text-align: right; flex-shrink: 0; }
+    .farmer-cost { font-size: 19px; font-weight: 700; color: #16a34a; margin-bottom: 4px; }
+    .action-row { display: flex; align-items: center; justify-content: flex-end; gap: 12px; font-size: 12px; }
+    .edit-tag { color: #9ca3af; }
+    .del-btn { color: #ef4444; padding: 2px 4px; }
+
+    .row-line { display: flex; align-items: center; margin-bottom: 14px; }
+    .label { font-size: 16px; font-weight: 600; width: 58px; flex-shrink: 0; }
+    .section-title { font-size: 15px; font-weight: 700; margin: 10px 0; color: #111827; }
+    .bag-row { display: flex; align-items: center; margin-bottom: 10px; }
+    .bag-label { font-size: 15px; width: 66px; color: #374151; flex-shrink: 0; }
+    .input-box {
+      flex: 1;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      height: 42px;
+      padding: 0 12px;
+      font-size: 16px;
+      background: #f9fafb;
+      color: #111827;
+      outline: none;
+    }
+    .input-box:focus { border-color: #16a34a; background: #fff; }
+    .unit { font-size: 14px; color: #6b7280; margin-left: 8px; flex-shrink: 0; }
+    .del-bag { color: #ef4444; font-size: 18px; padding: 4px 10px; cursor: pointer; }
+    .add-bag-btn {
+      border: 1.5px dashed #9ca3af;
+      border-radius: 10px;
+      text-align: center;
+      padding: 11px;
+      font-size: 15px;
+      color: #374151;
+      background: #fafafa;
+      margin: 8px 0 14px;
+      cursor: pointer;
+    }
+    .gross-tip { font-size: 12px; color: #f97316; font-weight: 600; margin-left: 10px; flex-shrink: 0; }
+    .stepper { display: flex; margin-left: auto; border: 1.5px solid #d1d5db; border-radius: 8px; overflow: hidden; flex-shrink: 0; }
+    .step-btn { width: 38px; height: 38px; line-height: 36px; text-align: center; font-size: 20px; background: #f3f4f6; cursor: pointer; user-select: none; }
+    .step-btn:first-child { border-right: 1.5px solid #d1d5db; }
+    .summary-bar {
+      background: #f97316;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      padding: 13px 10px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(249,115,22,0.22);
+    }
+    .summary-sub { font-size: 12px; font-weight: 400; margin-top: 4px; opacity: 0.94; }
+
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .card-title { font-size: 15px; font-weight: 700; color: #111827; margin-bottom: 10px; }
+    .card-head .card-title { margin-bottom: 0; }
+    .edit-link { font-size: 13px; color: #2563eb; cursor: pointer; }
+    .inline-form { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .input-mini { width: 82px; height: 40px; border: 1.5px solid #d1d5db; border-radius: 10px; padding: 0 10px; font-size: 16px; background: #f9fafb; }
+    .formula-text { font-size: 14px; color: #374151; }
+    .weigh-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; }
+    .weigh-item { flex: 1; }
+    .mini-label { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+    .input-weigh { width: 100%; height: 40px; border: 1.5px solid #d1d5db; border-radius: 10px; padding: 0 8px; font-size: 16px; background: #f9fafb; }
+    .op { font-size: 18px; font-weight: 700; padding-bottom: 9px; color: #4b5563; }
+    .weigh-result { text-align: right; min-width: 82px; padding-bottom: 2px; }
+    .net-kg { font-size: 15px; font-weight: 700; color: #16a34a; }
+    .net-jin { font-size: 12px; color: #6b7280; }
+
+    .gradient-card {
+      background: linear-gradient(135deg, #16a34a 0%, #65a30d 45%, #f97316 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 18px 14px;
+      margin-bottom: 14px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(22,163,74,0.22);
+    }
+    .result-profit { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .result-sub { font-size: 13px; opacity: 0.95; }
+    .result-sub-tip { font-size: 11px; opacity: 0.86; margin-top: 4px; }
+
+    .month-picker {
+      width: 100%;
+      background: #fff;
+      border: none;
+      text-align: center;
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      color: #111827;
+    }
+    .hero-label { font-size: 14px; opacity: 0.92; }
+    .hero-value { font-size: 32px; font-weight: 800; margin: 6px 0 14px; }
+    .hero-sub-row { display: flex; justify-content: space-around; align-items: center; border-top: 1px solid rgba(255,255,255,0.32); padding-top: 12px; }
+    .hero-sub-item { flex: 1; }
+    .divider { width: 1px; height: 28px; background: rgba(255,255,255,0.32); }
+    .sub-label { font-size: 12px; opacity: 0.88; }
+    .sub-val { font-size: 16px; font-weight: 700; margin-top: 2px; }
+
+    .table-card { padding: 6px 12px; }
+    .table-row { display: flex; align-items: center; padding: 12px 2px; font-size: 14px; }
+    .table-header { font-weight: 700; color: #4b5563; border-bottom: 1.5px solid #e5e7eb; }
+    .table-body { border-bottom: 1px solid #f3f4f6; cursor: pointer; }
+    .table-body:last-child { border-bottom: none; }
+    .col-date { width: 20%; }
+    .col-num { width: 27%; text-align: center; color: #374151; }
+    .col-profit { width: 26%; text-align: right; font-weight: 700; }
+    .unsettled-tag { font-size: 10px; color: #d97706; background: #fef3c7; padding: 1px 4px; border-radius: 4px; display: inline-block; margin-top: 2px; }
+    .pos { color: #16a34a; }
+    .neg { color: #ef4444; }
+
+    .backup-bar { display: flex; gap: 10px; justify-content: center; margin-top: 10px; }
+
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 58px;
+      background: #fff;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      z-index: 30;
+    }
+    .tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #8a94a6;
+      cursor: pointer;
+    }
+    .tab-item.active { color: #16a34a; font-weight: 700; }
+    .tab-icon { font-size: 20px; line-height: 1.1; margin-bottom: 2px; }
+
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(17,24,39,0.88);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      z-index: 999;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <span id="backBtn" class="back-btn hidden" onclick="goBack()">‹ 返回</span>
+    <span id="pageTitle">花生收购记账助手</span>
+  </div>
+
+  <!-- 1. 今日收账列表 -->
+  <div id="view-index" class="container">
+    <div class="date-header">
+      <div class="date-pill" id="todayPill"></div>
+    </div>
+    <div class="summary-strip" id="indexSummary"></div>
+    <div id="farmerList"></div>
+    <button class="btn-green" onclick="openAddPage()">+ 添加农户</button>
+  </div>
+
+  <!-- 2. 添加/修改收货页（含除土） -->
+  <div id="view-add" class="container hidden">
+    <div class="card">
+      <div class="row-line">
+        <span class="label">农户：</span>
+        <input id="farmerName" class="input-box" type="text" placeholder="输入农户姓名或村名" />
+      </div>
+      <div class="section-title">每包重量（斤）</div>
+      <div id="bagsContainer"></div>
+      <div class="add-bag-btn" onclick="addBagInput()">+ 添加下一包</div>
+
+      <div class="row-line">
+        <span class="label">除土：</span>
+        <input id="dirtJin" class="input-box" style="max-width:130px" type="number" step="0.1" inputmode="decimal" placeholder="0（不扣留空）" oninput="recalcAdd()" />
+        <span class="unit">斤</span>
+        <span id="grossTip" class="gross-tip hidden"></span>
+      </div>
+
+      <div class="row-line" style="margin-bottom:0">
+        <span class="label">单价：</span>
+        <input id="pricePerJin" class="input-box" style="max-width:105px" type="number" step="0.01" inputmode="decimal" placeholder="元/斤" oninput="recalcAdd()" />
+        <span class="unit">元/斤</span>
+        <div class="stepper">
+          <div class="step-btn" onclick="stepPrice(-0.1)">−</div>
+          <div class="step-btn" onclick="stepPrice(0.1)">＋</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-bar">
+      <div id="addSummaryMain">共 0 包　净重 0.0 斤　总额 0.0 元</div>
+      <div id="addSummarySub" class="summary-sub hidden"></div>
+    </div>
+    <button class="btn-green" id="saveFarmerBtn" onclick="saveFarmer()">保存这一家</button>
+  </div>
+
+  <!-- 3. 批次结算页 -->
+  <div id="view-settle" class="container hidden">
+    <div class="date-header">
+      <input id="settleDateInput" type="date" class="date-pill" onchange="loadSettleDate(this.value)" />
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">磕米补贴（收入）</span>
+        <span class="edit-link" onclick="editDefaultSubsidy()">修改默认</span>
+      </div>
+      <div class="inline-form">
+        <input id="subsidyBags" class="input-mini" type="number" step="1" inputmode="decimal" placeholder="袋数" oninput="recalcSettle()" />
+        <span class="formula-text" id="subsidyFormula">袋 × 5元/袋 = +0.0元</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">工厂过磅（公斤自动转斤）</div>
+      <div class="weigh-row">
+        <div class="weigh-item">
+          <div class="mini-label">毛重 (kg)</div>
+          <input id="grossKg" class="input-weigh" type="number" step="0.1" inputmode="decimal" placeholder="0" oninput="recalcSettle()" />
+        </div>
+        <div class="op">−</div>
+        <div class="weigh-item">
+          <div class="mini-label">皮重 (kg)</div>
+          <input id="tareKg" class="input-weigh" type="number" step="0.1" inputmode="decimal" placeholder="0" oninput="recalcSettle()" />
+        </div>
+        <div class="op">=</div>
+        <div class="weigh-result">
+          <div class="net-kg" id="netKgText">0.0 kg</div>
+          <div class="net-jin" id="netJinText">(0.0 斤)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">工厂单价（按斤计算）</div>
+      <div class="inline-form">
+        <input id="factoryPricePerJin" class="input-mini" type="number" step="0.01" inputmode="decimal" placeholder="元/斤" oninput="recalcSettle()" />
+        <span class="formula-text" id="factoryIncomeText">元/斤　卖厂收入 0.0 元</span>
+      </div>
+    </div>
+
+    <div class="gradient-card">
+      <div class="result-profit" id="settleProfitText">本批净利润：+0.0 元</div>
+      <div class="result-sub" id="settleSubText">出米率：0.0%　｜　收购成本：¥0.0</div>
+      <div class="result-sub-tip" id="settleTipText">当日收货：0.0 斤（卖厂收入 + 磕米补贴 − 收购成本）</div>
+    </div>
+
+    <button class="btn-green" onclick="saveSettlement()">保存今日结算</button>
+  </div>
+
+  <!-- 4. 每日月度统计页（固定4列，无补贴列，无导出） -->
+  <div id="view-stats" class="container hidden">
+    <input id="statsMonthInput" type="month" class="month-picker" onchange="loadStats(this.value)" />
+    <div class="gradient-card">
+      <div class="hero-label">本月总利润</div>
+      <div class="hero-value" id="monthProfitVal">¥0.0</div>
+      <div class="hero-sub-row">
+        <div class="hero-sub-item">
+          <div class="sub-label">总收入</div>
+          <div class="sub-val" id="monthIncomeVal">¥0.0</div>
+        </div>
+        <div class="divider"></div>
+        <div class="hero-sub-item">
+          <div class="sub-label">总支出</div>
+          <div class="sub-val" id="monthCostVal">¥0.0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card table-card">
+      <div class="table-row table-header">
+        <span class="col-date">日期</span>
+        <span class="col-num">收货斤数</span>
+        <span class="col-num">子斤数</span>
+        <span class="col-profit">利润</span>
+      </div>
+      <div id="statsTableBody"></div>
+    </div>
+
+    <div class="backup-bar">
+      <button class="btn-outline" onclick="copyBackup()">复制备份数据</button>
+      <button class="btn-outline" onclick="restoreBackup()">粘贴恢复数据</button>
+    </div>
+  </div>
+
+  <!-- 5. 当日详情页 -->
+  <div id="view-detail" class="container hidden">
+    <div class="card" style="text-align:center">
+      <div style="font-size:17px;font-weight:700" id="detailTopMain"></div>
+      <div style="font-size:13px;color:#6b7280;margin-top:4px" id="detailTopSub"></div>
+    </div>
+    <div id="detailFarmerList"></div>
+    <div id="detailSettleCard" class="card hidden"></div>
+  </div>
+
+  <!-- 底部菜单 -->
+  <div class="tabbar" id="tabbar">
+    <div class="tab-item active" id="tab-index" onclick="switchTab('index')">
+      <div class="tab-icon">📋</div>
+      <div>记账</div>
+    </div>
+    <div class="tab-item" id="tab-settle" onclick="switchTab('settle')">
+      <div class="tab-icon">💵</div>
+      <div>结算</div>
+    </div>
+    <div class="tab-item" id="tab-stats" onclick="switchTab('stats')">
+      <div class="tab-icon">📊</div>
+      <div>统计</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const RECORDS_KEY = 'peanut_records_by_date_v1';
+    const DEFAULT_SUBSIDY_KEY = 'peanut_default_subsidy_v1';
+
+    let currentTab = 'index';
+    let addDate = '';
+    let editFarmerId = null;
+    let bagValues = [''];
+    let currentSubsidyPerBag = 5;
+
+    function roundTo(num, dec) {
+      const n = Number(num);
+      if (!isFinite(n)) return 0;
+      const f = Math.pow(10, dec);
+      const res = (n < 0 ? -1 : 1) * Math.round(Math.abs(n) * f + 1e-8) / f;
+      return res === 0 ? 0 : res;
+    }
+    const r1 = n => roundTo(n, 1);
+    const r2 = n => roundTo(n, 2);
+
+    function getTodayStr() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function formatDateCN(str) {
+      const p = str.split('-');
+      return p.length === 3 ? `${p[0]}年${Number(p[1])}月${Number(p[2])}日` : str;
+    }
+    function getAllRecords() {
+      try {
+        const raw = localStorage.getItem(RECORDS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) { return {}; }
+    }
+    function saveAllRecords(all) {
+      localStorage.setItem(RECORDS_KEY, JSON.stringify(all));
+    }
+    function getDayData(dateStr) {
+      const all = getAllRecords();
+      if (!all[dateStr]) return { date: dateStr, farmers: [], settlement: null };
+      return {
+        date: dateStr,
+        farmers: Array.isArray(all[dateStr].farmers) ? all[dateStr].farmers : [],
+        settlement: all[dateStr].settlement || null
+      };
+    }
+    function getDefaultSubsidy() {
+      const v = localStorage.getItem(DEFAULT_SUBSIDY_KEY);
+      if (v === null || v === '') return 5;
+      const n = Number(v);
+      return isFinite(n) && n >= 0 ? n : 5;
+    }
+    function setDefaultSubsidy(val) {
+      localStorage.setItem(DEFAULT_SUBSIDY_KEY, String(r2(val)));
+    }
+    function calcPurchase(day) {
+      let totalBags = 0, totalJin = 0, totalCost = 0;
+      (day.farmers || []).forEach(f => {
+        totalBags += Number(f.bagCount || 0);
+        totalJin += Number(f.totalJin || 0);
+        totalCost += Number(f.totalCost || 0);
+      });
+      return { farmerCount: (day.farmers || []).length, totalBags, totalJin: r1(totalJin), totalCost: r1(totalCost) };
+    }
+    function calcMetrics(day) {
+      const p = calcPurchase(day);
+      const s = day.settlement;
+      const subsidyIncome = s ? r1(Number(s.subsidyBags || 0) * Number(s.subsidyPerBag || 0)) : 0;
+      const netKg = s ? r1(Math.max(0, Number(s.grossKg || 0) - Number(s.tareKg || 0))) : 0;
+      const netJin = r1(netKg * 2);
+      const factoryIncome = s ? r1(netJin * Number(s.factoryPricePerJin || 0)) : 0;
+      const totalIncome = r1(factoryIncome + subsidyIncome);
+      const netProfit = r1(totalIncome - p.totalCost);
+      const yieldRate = p.totalJin > 0 ? r1((netJin / p.totalJin) * 100) : 0;
+      return { settled: !!s, ...p, purchaseJin: p.totalJin, purchaseCost: p.totalCost, subsidyIncome, netKg, netJin, factoryIncome, totalIncome, netProfit, yieldRate };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 1500);
+    }
+
+    function showView(viewId, title, showBack, showTabs) {
+      ['index','add','settle','stats','detail'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== viewId);
+      });
+      document.getElementById('pageTitle').textContent = title;
+      document.getElementById('backBtn').classList.toggle('hidden', !showBack);
+      document.getElementById('tabbar').classList.toggle('hidden', !showTabs);
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['index','settle','stats'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      });
+      if (tab === 'index') {
+        showView('index', '花生收购记账助手', false, true);
+        loadIndex();
+      } else if (tab === 'settle') {
+        showView('settle', '批次结算', false, true);
+        const dateEl = document.getElementById('settleDateInput');
+        if (!dateEl.value) dateEl.value = getTodayStr();
+        loadSettleDate(dateEl.value);
+      } else {
+        showView('stats', '每日月度统计', false, true);
+        const mEl = document.getElementById('statsMonthInput');
+        if (!mEl.value) mEl.value = getTodayStr().slice(0, 7);
+        loadStats(mEl.value);
+      }
+    }
+
+    function goBack() {
+      if (currentTab === 'index') switchTab('index');
+      else if (currentTab === 'stats') switchTab('stats');
+      else switchTab('index');
+    }
+
+    // ---------- Page 1: Index ----------
+    function loadIndex() {
+      const today = getTodayStr();
+      document.getElementById('todayPill').textContent = formatDateCN(today) + '（今天）';
+      const day = getDayData(today);
+      const p = calcPurchase(day);
+      document.getElementById('indexSummary').textContent =
+        `共 ${p.farmerCount} 家 · ${p.totalBags} 包 · ${p.totalJin.toFixed(1)} 斤 · ¥${p.totalCost.toFixed(1)}`;
+      const listEl = document.getElementById('farmerList');
+      if (day.farmers.length === 0) {
+        listEl.innerHTML = `<div class="card empty-card"><div class="empty-title">今天还没有收货记录</div><div class="empty-desc">点击下方“+ 添加农户”开始今天记账<br/>第二天打开会自动切换到新日期</div></div>`;
+        return;
+      }
+      listEl.innerHTML = day.farmers.map(f => `
+        <div class="card farmer-card" onclick="openEditFarmer('${today}', '${f.id}')">
+          <div>
+            <div class="farmer-name">${escapeHtml(f.name)}</div>
+            <div class="farmer-sub">${f.bagCount} 包 · ${Number(f.totalJin).toFixed(1)} 斤${f.dirtJin > 0 ? ' (已除土' + f.dirtJin + '斤)' : ''} · ${f.pricePerJin}元/斤</div>
+          </div>
+          <div class="farmer-right">
+            <div class="farmer-cost">¥${Number(f.totalCost).toFixed(1)}</div>
+            <div class="action-row">
+              <span class="edit-tag">点击修改</span>
+              <span class="del-btn" onclick="deleteFarmer(event, '${today}', '${f.id}')">删除</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function deleteFarmer(e, dateStr, id) {
+      e.stopPropagation();
+      if (!confirm('确定要删除这一家的收货记录吗？')) return;
+      const all = getAllRecords();
+      if (all[dateStr]) {
+        all[dateStr].farmers = all[dateStr].farmers.filter(f => String(f.id) !== String(id));
+        if (all[dateStr].farmers.length === 0 && !all[dateStr].settlement) delete all[dateStr];
+        saveAllRecords(all);
+        loadIndex();
+        showToast('已删除');
+      }
+    }
+
+    // ---------- Page 2: Add / Edit ----------
+    function openAddPage() {
+      addDate = getTodayStr();
+      editFarmerId = null;
+      const day = getDayData(addDate);
+      document.getElementById('farmerName').value = `农户${day.farmers.length + 1}`;
+      bagValues = [''];
+      document.getElementById('dirtJin').value = '';
+      document.getElementById('pricePerJin').value = '';
+      document.getElementById('saveFarmerBtn').textContent = '保存这一家';
+      renderBags(true);
+      recalcAdd();
+      showView('add', '添加收货', true, false);
+    }
+
+    function openEditFarmer(dateStr, id) {
+      const day = getDayData(dateStr);
+      const f = day.farmers.find(x => String(x.id) === String(id));
+      if (!f) return;
+      addDate = dateStr;
+      editFarmerId = f.id;
+      document.getElementById('farmerName').value = f.name;
+      bagValues = (f.bags || []).map(String);
+      if (bagValues.length === 0) bagValues = [''];
+      document.getElementById('dirtJin').value = f.dirtJin ? String(f.dirtJin) : '';
+      document.getElementById('pricePerJin').value = String(f.pricePerJin);
+      document.getElementById('saveFarmerBtn').textContent = '保存修改';
+      renderBags(false);
+      recalcAdd();
+      showView('add', '修改收货', true, false);
+    }
+
+    function renderBags(focusLast) {
+      const c = document.getElementById('bagsContainer');
+      c.innerHTML = bagValues.map((val, i) => `
+        <div class="bag-row">
+          <span class="bag-label">第${i + 1}包：</span>
+          <input class="input-box" type="number" step="0.1" inputmode="decimal" value="${escapeHtml(val)}" placeholder="输入斤数"
+            oninput="updateBag(${i}, this.value)" id="bagInput_${i}" />
+          <span class="unit">斤</span>
+          ${bagValues.length > 1 ? `<span class="del-bag" onclick="removeBag(${i})">✕</span>` : ''}
+        </div>
+      `).join('');
+      if (focusLast) {
+        const el = document.getElementById(`bagInput_${bagValues.length - 1}`);
+        if (el) setTimeout(() => el.focus(), 50);
+      }
+    }
+    function updateBag(i, val) { bagValues[i] = val; recalcAdd(); }
+    function addBagInput() { bagValues.push(''); renderBags(true); }
+    function removeBag(i) { bagValues.splice(i, 1); renderBags(false); recalcAdd(); }
+
+    function stepPrice(delta) {
+      const el = document.getElementById('pricePerJin');
+      const cur = parseFloat(el.value) || 0;
+      el.value = String(Math.max(0, r2(cur + delta)));
+      recalcAdd();
+    }
+
+    function recalcAdd() {
+      let gross = 0, cnt = 0;
+      bagValues.forEach(v => {
+        const n = parseFloat(v);
+        if (isFinite(n) && n > 0) { gross += n; cnt++; }
+      });
+      gross = r1(gross);
+      const dRaw = parseFloat(document.getElementById('dirtJin').value);
+      const dirt = isFinite(dRaw) && dRaw > 0 ? r1(dRaw) : 0;
+      const net = r1(Math.max(0, gross - dirt));
+      const pRaw = parseFloat(document.getElementById('pricePerJin').value);
+      const price = isFinite(pRaw) && pRaw > 0 ? pRaw : 0;
+      const total = r1(net * price);
+
+      document.getElementById('addSummaryMain').textContent =
+        `共 ${cnt} 包　净重 ${net.toFixed(1)} 斤　总额 ${total.toFixed(1)} 元`;
+      const gTip = document.getElementById('grossTip');
+      const sSub = document.getElementById('addSummarySub');
+      if (dirt > 0) {
+        gTip.textContent = `总重 ${gross.toFixed(1)} 斤`;
+        gTip.classList.remove('hidden');
+        sSub.textContent = `（总重 ${gross.toFixed(1)} 斤 − 除土 ${dirt.toFixed(1)} 斤）`;
+        sSub.classList.remove('hidden');
+      } else {
+        gTip.classList.add('hidden');
+        sSub.classList.add('hidden');
+      }
+    }
+
+    function saveFarmer() {
+      const validBags = bagValues.map(v => parseFloat(v)).filter(n => isFinite(n) && n > 0).map(r1);
+      if (validBags.length === 0) { showToast('请至少输入一包重量'); return; }
+      const grossJin = r1(validBags.reduce((a, b) => a + b, 0));
+      const dRaw = parseFloat(document.getElementById('dirtJin').value);
+      const dirtJin = isFinite(dRaw) && dRaw > 0 ? r1(dRaw) : 0;
+      if (dirtJin >= grossJin) { showToast('除土不能大于等于总重'); return; }
+      const pRaw = parseFloat(document.getElementById('pricePerJin').value);
+      if (!isFinite(pRaw) || pRaw <= 0) { showToast('请输入有效单价'); return; }
+      const totalJin = r1(grossJin - dirtJin);
+      const pricePerJin = r2(pRaw);
+      const totalCost = r1(totalJin * pricePerJin);
+
+      const rec = {
+        id: editFarmerId ? editFarmerId : Date.now(),
+        name: (document.getElementById('farmerName').value || '').trim() || '未命名农户',
+        bags: validBags,
+        bagCount: validBags.length,
+        grossJin,
+        dirtJin,
+        totalJin,
+        pricePerJin,
+        totalCost
+      };
+
+      const all = getAllRecords();
+      if (!all[addDate]) all[addDate] = { date: addDate, farmers: [], settlement: null };
+      if (editFarmerId) {
+        const idx = all[addDate].farmers.findIndex(f => String(f.id) === String(editFarmerId));
+        if (idx !== -1) all[addDate].farmers[idx] = rec;
+      } else {
+        all[addDate].farmers.push(rec);
+      }
+      saveAllRecords(all);
+      showToast(editFarmerId ? '修改已保存' : '保存成功');
+      switchTab('index');
+    }
+
+    // ---------- Page 3: Settle ----------
+    let settlePurchaseJin = 0, settlePurchaseCost = 0;
+    function loadSettleDate(dateStr) {
+      if (!dateStr) dateStr = getTodayStr();
+      const day = getDayData(dateStr);
+      const p = calcPurchase(day);
+      settlePurchaseJin = p.totalJin;
+      settlePurchaseCost = p.totalCost;
+      const s = day.settlement;
+      currentSubsidyPerBag = s ? Number(s.subsidyPerBag) : getDefaultSubsidy();
+      document.getElementById('subsidyBags').value = s ? String(s.subsidyBags) : '';
+      document.getElementById('grossKg').value = s ? String(s.grossKg) : '';
+      document.getElementById('tareKg').value = s ? String(s.tareKg) : '';
+      document.getElementById('factoryPricePerJin').value = s ? String(s.factoryPricePerJin) : '';
+      recalcSettle();
+    }
+
+    function editDefaultSubsidy() {
+      const input = prompt('请输入新的默认磕米补贴单价（元/袋）：', String(currentSubsidyPerBag));
+      if (input === null) return;
+      const v = parseFloat(input);
+      if (!isFinite(v) || v < 0) { showToast('请输入有效金额'); return; }
+      currentSubsidyPerBag = r2(v);
+      setDefaultSubsidy(currentSubsidyPerBag);
+      recalcSettle();
+      showToast(`默认已改为 ${currentSubsidyPerBag} 元/袋`);
+    }
+
+    function recalcSettle() {
+      const bags = parseFloat(document.getElementById('subsidyBags').value) || 0;
+      const subsidyIncome = r1(bags * currentSubsidyPerBag);
+      const gross = parseFloat(document.getElementById('grossKg').value) || 0;
+      const tare = parseFloat(document.getElementById('tareKg').value) || 0;
+      const netKg = r1(Math.max(0, gross - tare));
+      const netJin = r1(netKg * 2);
+      const price = parseFloat(document.getElementById('factoryPricePerJin').value) || 0;
+      const factoryIncome = r1(netJin * price);
+      const profit = r1(factoryIncome + subsidyIncome - settlePurchaseCost);
+      const yieldRate = settlePurchaseJin > 0 ? r1((netJin / settlePurchaseJin) * 100) : 0;
+
+      document.getElementById('subsidyFormula').textContent = `袋 × ${currentSubsidyPerBag}元/袋 = +${subsidyIncome.toFixed(1)}元`;
+      document.getElementById('netKgText').textContent = `${netKg.toFixed(1)} kg`;
+      document.getElementById('netJinText').textContent = `(${netJin.toFixed(1)} 斤)`;
+      document.getElementById('factoryIncomeText').textContent = `元/斤　卖厂收入 ${factoryIncome.toFixed(1)} 元`;
+      document.getElementById('settleProfitText').textContent = `本批净利润：${profit >= 0 ? '+' : ''}${profit.toFixed(1)} 元`;
+      document.getElementById('settleSubText').textContent = `出米率：${yieldRate.toFixed(1)}%　｜　收购成本：¥${settlePurchaseCost.toFixed(1)}`;
+      document.getElementById('settleTipText').textContent = `当日收货：${settlePurchaseJin.toFixed(1)} 斤（卖厂收入 + 磕米补贴 − 收购成本）`;
+    }
+
+    function saveSettlement() {
+      const dateStr = document.getElementById('settleDateInput').value || getTodayStr();
+      const gross = parseFloat(document.getElementById('grossKg').value) || 0;
+      const tare = parseFloat(document.getElementById('tareKg').value) || 0;
+      if (gross < tare) { showToast('毛重不能小于皮重'); return; }
+      const bags = r1(parseFloat(document.getElementById('subsidyBags').value) || 0);
+      const price = r2(parseFloat(document.getElementById('factoryPricePerJin').value) || 0);
+      const all = getAllRecords();
+      if (!all[dateStr]) all[dateStr] = { date: dateStr, farmers: [], settlement: null };
+      all[dateStr].settlement = {
+        subsidyBags: bags,
+        subsidyPerBag: currentSubsidyPerBag,
+        grossKg: r1(gross),
+        tareKg: r1(tare),
+        factoryPricePerJin: price
+      };
+      saveAllRecords(all);
+      showToast('今日结算已保存');
+    }
+
+    // ---------- Page 4: Stats ----------
+    function loadStats(ym) {
+      if (!ym) ym = getTodayStr().slice(0, 7);
+      const all = getAllRecords();
+      const dates = Object.keys(all).filter(d => d.startsWith(ym)).sort((a, b) => (a < b ? 1 : -1));
+      let mIncome = 0, mCost = 0, mProfit = 0;
+      const rows = [];
+      dates.forEach(date => {
+        const m = calcMetrics(all[date]);
+        if (m.farmerCount === 0 && !m.settled) return;
+        mIncome += m.totalIncome;
+        mCost += m.purchaseCost;
+        mProfit += m.netProfit;
+        const p = date.split('-');
+        rows.push({
+          date,
+          shortDate: `${Number(p[1])}/${Number(p[2])}`,
+          settled: m.settled,
+          purchaseJin: m.purchaseJin.toFixed(1),
+          kernelJin: m.netJin.toFixed(1),
+          profit: m.netProfit,
+          profitStr: `${m.netProfit >= 0 ? '+' : ''}${m.netProfit.toFixed(1)}`
+        });
+      });
+      document.getElementById('monthProfitVal').textContent = `¥${r1(mProfit).toFixed(1)}`;
+      document.getElementById('monthIncomeVal').textContent = `¥${r1(mIncome).toFixed(1)}`;
+      document.getElementById('monthCostVal').textContent = `¥${r1(mCost).toFixed(1)}`;
+      const tbody = document.getElementById('statsTableBody');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<div style="text-align:center;color:#9ca3af;padding:34px 0;font-size:14px">本月暂无记录</div>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
+        <div class="table-row table-body" onclick="openDetail('${r.date}')">
+          <div class="col-date">
+            <div>${r.shortDate}</div>
+            ${!r.settled ? '<span class="unsettled-tag">未结</span>' : ''}
+          </div>
+          <span class="col-num">${r.purchaseJin}斤</span>
+          <span class="col-num">${r.kernelJin}斤</span>
+          <span class="col-profit ${r.profit >= 0 ? 'pos' : 'neg'}">${r.profitStr} ›</span>
+        </div>
+      `).join('');
+    }
+
+    // ---------- Page 5: Detail ----------
+    function openDetail(dateStr) {
+      const p = dateStr.split('-');
+      const day = getDayData(dateStr);
+      const m = calcMetrics(day);
+      document.getElementById('detailTopMain').textContent = `共收 ${m.farmerCount} 家 · 总成本 ¥${m.purchaseCost.toFixed(1)}`;
+      document.getElementById('detailTopSub').textContent = `共 ${m.totalBags} 包 · 总收货 ${m.purchaseJin.toFixed(1)} 斤`;
+      const fEl = document.getElementById('detailFarmerList');
+      fEl.innerHTML = day.farmers.length === 0
+        ? `<div class="card empty-card">当天暂无收货明细</div>`
+        : day.farmers.map(f => {
+          const pkg = r2(Number(f.pricePerJin) * 2).toFixed(1);
+          const bagsText = (f.bags || []).map(w => `${w}斤`).join('、') + (f.dirtJin > 0 ? `，除土${f.dirtJin}斤` : '');
+          return `
+            <div class="card">
+              <div style="font-size:17px;font-weight:700;margin-bottom:6px">${escapeHtml(f.name)}</div>
+              <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px">
+                <span>${f.bagCount} 包　｜　${pkg} 元/kg</span>
+                <span style="color:#16a34a;font-weight:700">成本 ¥${Number(f.totalCost).toFixed(1)}</span>
+              </div>
+              <div style="font-size:12px;color:#6b7280">单价 ${f.pricePerJin}元/斤 · 净重 ${Number(f.totalJin).toFixed(1)}斤（${bagsText}）</div>
+            </div>
+          `;
+        }).join('');
+
+      const sCard = document.getElementById('detailSettleCard');
+      if (day.settlement) {
+        const s = day.settlement;
+        sCard.classList.remove('hidden');
+        sCard.innerHTML = `
+          <div style="font-size:15px;font-weight:700;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #e5e7eb">当日结算汇总</div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;padding:4px 0"><span>工厂净重</span><span>${m.netKg.toFixed(1)} kg（${m.netJin.toFixed(1)} 斤）</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;padding:4px 0"><span>卖厂收入（${s.factoryPricePerJin}元/斤）</span><span>¥${m.factoryIncome.toFixed(1)}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;padding:4px 0"><span>磕米补贴（${s.subsidyBags}袋 × ${s.subsidyPerBag}元）</span><span>+¥${m.subsidyIncome.toFixed(1)}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:14px;padding:4px 0"><span>出米率</span><span>${m.yieldRate.toFixed(1)}%</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;margin-top:8px;padding-top:10px;border-top:1px solid #e5e7eb">
+            <span>当日净利润</span>
+            <span class="${m.netProfit >= 0 ? 'pos' : 'neg'}">${m.netProfit >= 0 ? '+' : ''}${m.netProfit.toFixed(1)} 元</span>
+          </div>
+        `;
+      } else {
+        sCard.classList.add('hidden');
+      }
+      showView('detail', `${Number(p[1])}月${Number(p[2])}日 详情`, true, false);
+    }
+
+    // ---------- Backup / Restore ----------
+    function copyBackup() {
+      const payload = JSON.stringify({
+        records: getAllRecords(),
+        defaultSubsidy: getDefaultSubsidy(),
+        exportedAt: new Date().toISOString()
+      });
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(() => {
+          showToast('备份已复制，快发到微信文件传输助手保存');
+        }).catch(() => prompt('长按全选复制下方备份文字：', payload));
+      } else {
+        prompt('长按全选复制下方备份文字：', payload);
+      }
+    }
+
+    function restoreBackup() {
+      const raw = prompt('请粘贴之前复制的备份文字（会合并/覆盖同日期记录）：');
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.records !== 'object') throw new Error('bad');
+        const cur = getAllRecords();
+        Object.assign(cur, parsed.records);
+        saveAllRecords(cur);
+        if (parsed.defaultSubsidy !== undefined) setDefaultSubsidy(parsed.defaultSubsidy);
+        showToast('数据恢复成功');
+        switchTab('stats');
+      } catch (e) {
+        showToast('备份格式不对，恢复失败');
+      }
+    }
+
+    // Start app
+    switchTab('index');
+  </script>
+</body>
+</html>

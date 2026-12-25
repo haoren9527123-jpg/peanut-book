@@ -1,0 +1,43 @@
+{
+  "@platforms": [
+    "android"
+  ],
+  "id": "H5PeanutBook",
+  "name": "花生记账本",
+  "version": {
+    "name": "1.0.0",
+    "code": "100"
+  },
+  "description": "下乡收花生记账、除土、磕米补贴、过磅结算与月度利润统计",
+  "icons": {
+    "72": "icon.png"
+  },
+  "launch_path": "index.html",
+  "developer": {
+    "name": "",
+    "email": "",
+    "url": ""
+  },
+  "plus": {
+    "popGesture": "close",
+    "runmode": "normal",
+    "splashscreen": {
+      "autoclose": true,
+      "waiting": true,
+      "delay": 0
+    },
+    "statusbar": {
+      "immersed": "supportedDevice",
+      "background": "#ffffff",
+      "style": "dark"
+    },
+    "distribute": {
+      "android": {
+        "permissions": [
+          "<uses-permission android:name=\"android.permission.VIBRATE\"/>"
+        ],
+        "minSdkVersion": 21
+      }
+    }
+  }
+}
