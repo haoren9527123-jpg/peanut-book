@@ -140,6 +140,21 @@
     }
     .btn-green:active { transform: scale(0.985); opacity: 0.92; }
 
+    /* 危险操作按钮（统计页/详情页删除用） */
+    .btn-danger-outline {
+      width: 100%;
+      background: #fff;
+      color: var(--red);
+      border: 1.5px solid #fca5a5;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 14px;
+      height: 44px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .btn-danger-outline:active { background: var(--red-soft); transform: scale(0.985); }
+
     /* 空状态 */
     .empty-card { text-align: center; padding: 36px 14px; color: #9ca3af; }
     .empty-icon { font-size: 36px; margin-bottom: 8px; }
@@ -628,6 +643,8 @@
       </div>
       <div id="statsTableBody"></div>
     </div>
+
+    <button id="clearMonthBtn" class="btn-danger-outline hidden" onclick="openDeleteMonthModal()">清空本月数据</button>
   </div>
 
   <!-- 5. 当日详情页 -->
@@ -638,6 +655,7 @@
     </div>
     <div id="detailFarmerList"></div>
     <div id="detailSettleCard" class="card hidden"></div>
+    <button id="detailDeleteDayBtn" class="btn-danger-outline" onclick="openDeleteDayModal()">删除当日全部记录</button>
   </div>
 
   <!-- 底部菜单 -->
@@ -659,11 +677,11 @@
   <!-- 纯中文确认删除弹窗 -->
   <div id="deleteModal" class="modal-mask hidden" onclick="closeDeleteModal()">
     <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-title">确认删除</div>
+      <div class="modal-title" id="deleteModalTitle">确认删除</div>
       <div class="modal-desc" id="deleteModalDesc">确定要删除这一家的收货记录吗？</div>
       <div class="modal-btns">
         <button class="modal-btn btn-cancel" onclick="closeDeleteModal()">取消</button>
-        <button class="modal-btn btn-danger" onclick="confirmDeleteFarmer()">确定删除</button>
+        <button class="modal-btn btn-danger" onclick="confirmDelete()">确定删除</button>
       </div>
     </div>
   </div>
@@ -692,6 +710,7 @@
     let editFarmerId = null;
     let bagValues = [''];
     let currentSubsidyPerBag = 5;
+    let currentDetailDate = '';
     let pendingDelete = null;
     let toastTimer = null;
 
@@ -834,35 +853,126 @@
             <div class="farmer-cost">¥${Number(f.totalCost).toFixed(1)}</div>
             <div class="action-row">
               <span class="edit-tag">修改</span>
-              <span class="del-btn" onclick="openDeleteModal(event, '${today}', '${f.id}', '${escapeHtml(f.name).replace(/'/g, '&#39;')}')">删除</span>
+              <span class="del-btn" onclick="openDeleteModal(event, '${today}', '${f.id}', '${escapeHtml(f.name).replace(/'/g, '&#39;')}', 'index')">删除</span>
             </div>
           </div>
         </div>
       `).join('');
     }
 
-    function openDeleteModal(e, dateStr, id, name) {
-      e.stopPropagation();
-      pendingDelete = { dateStr, id };
-      document.getElementById('deleteModalDesc').textContent = `确定要删除「${name}」的收货记录吗？删除后无法恢复。`;
+    // ---------- 通用删除弹窗 ----------
+    function showDeleteModal(title, desc, payload) {
+      pendingDelete = payload;
+      document.getElementById('deleteModalTitle').textContent = title;
+      document.getElementById('deleteModalDesc').textContent = desc;
       document.getElementById('deleteModal').classList.remove('hidden');
     }
+
+    function openDeleteModal(e, dateStr, id, name, from) {
+      e.stopPropagation();
+      showDeleteModal(
+        '确认删除',
+        `确定要删除「${name}」的收货记录吗？删除后无法恢复。`,
+        { type: 'farmer', dateStr, id, from: from || 'index' }
+      );
+    }
+
+    function openDeleteSettlementModal(dateStr) {
+      showDeleteModal(
+        '确认删除结算',
+        `确定要删除 ${formatDateCN(dateStr)} 的结算数据吗？删除后无法恢复。`,
+        { type: 'settlement', dateStr }
+      );
+    }
+
+    function openDeleteDayModal() {
+      if (!currentDetailDate) return;
+      showDeleteModal(
+        '确认删除整天记录',
+        `确定要删除 ${formatDateCN(currentDetailDate)} 的全部收货与结算记录吗？删除后无法恢复。`,
+        { type: 'day', dateStr: currentDetailDate }
+      );
+    }
+
+    function openDeleteMonthModal() {
+      const ym = document.getElementById('statsMonthInput').value || getTodayStr().slice(0, 7);
+      showDeleteModal(
+        '确认清空本月数据',
+        `确定要删除 ${ym} 月份的所有收货与结算记录吗？删除后无法恢复。`,
+        { type: 'month', ym }
+      );
+    }
+
     function closeDeleteModal() {
       pendingDelete = null;
       document.getElementById('deleteModal').classList.add('hidden');
     }
-    function confirmDeleteFarmer() {
+
+    function confirmDelete() {
       if (!pendingDelete) return;
-      const { dateStr, id } = pendingDelete;
       const all = getAllRecords();
-      if (all[dateStr]) {
-        all[dateStr].farmers = all[dateStr].farmers.filter(f => String(f.id) !== String(id));
-        if (all[dateStr].farmers.length === 0 && !all[dateStr].settlement) delete all[dateStr];
-        saveAllRecords(all);
-        loadIndex();
+      const task = pendingDelete;
+
+      if (task.type === 'farmer') {
+        if (all[task.dateStr]) {
+          all[task.dateStr].farmers = (all[task.dateStr].farmers || []).filter(f => String(f.id) !== String(task.id));
+          if (all[task.dateStr].farmers.length === 0 && !all[task.dateStr].settlement) {
+            delete all[task.dateStr];
+          }
+          saveAllRecords(all);
+        }
+        closeDeleteModal();
         showToast('已删除');
+        if (task.from === 'detail') {
+          if (!all[task.dateStr]) {
+            switchTab('stats');
+          } else {
+            openDetail(task.dateStr);
+          }
+        } else {
+          loadIndex();
+        }
+        return;
       }
-      closeDeleteModal();
+
+      if (task.type === 'settlement') {
+        if (all[task.dateStr]) {
+          all[task.dateStr].settlement = null;
+          if ((all[task.dateStr].farmers || []).length === 0) {
+            delete all[task.dateStr];
+          }
+          saveAllRecords(all);
+        }
+        closeDeleteModal();
+        showToast('结算已删除');
+        if (!all[task.dateStr]) {
+          switchTab('stats');
+        } else {
+          openDetail(task.dateStr);
+        }
+        return;
+      }
+
+      if (task.type === 'day') {
+        if (all[task.dateStr]) {
+          delete all[task.dateStr];
+          saveAllRecords(all);
+        }
+        closeDeleteModal();
+        showToast('已删除当日记录');
+        switchTab('stats');
+        return;
+      }
+
+      if (task.type === 'month') {
+        Object.keys(all).forEach(d => {
+          if (d.startsWith(task.ym)) delete all[d];
+        });
+        saveAllRecords(all);
+        closeDeleteModal();
+        showToast('已清空本月数据');
+        loadStats(task.ym);
+      }
     }
 
     // ---------- Page 2: Add / Edit ----------
@@ -1096,10 +1206,13 @@
       document.getElementById('monthIncomeVal').textContent = `¥${r1(mIncome).toFixed(1)}`;
       document.getElementById('monthCostVal').textContent = `¥${r1(mCost).toFixed(1)}`;
       const tbody = document.getElementById('statsTableBody');
+      const clearBtn = document.getElementById('clearMonthBtn');
       if (rows.length === 0) {
         tbody.innerHTML = `<div style="text-align:center;color:#9ca3af;padding:34px 0;font-size:14px">本月暂无记录</div>`;
+        clearBtn.classList.add('hidden');
         return;
       }
+      clearBtn.classList.remove('hidden');
       tbody.innerHTML = rows.map(r => `
         <div class="table-row table-body" onclick="openDetail('${r.date}')">
           <div class="col-date">
@@ -1115,6 +1228,7 @@
 
     // ---------- Page 5: Detail ----------
     function openDetail(dateStr) {
+      currentDetailDate = dateStr;
       const p = dateStr.split('-');
       const day = getDayData(dateStr);
       const m = calcMetrics(day);
@@ -1128,7 +1242,10 @@
           const bagsText = (f.bags || []).map(w => `${w}斤`).join('、') + (f.dirtJin > 0 ? `，除土${f.dirtJin}斤` : '');
           return `
             <div class="card">
-              <div style="font-size:17px;font-weight:700;margin-bottom:6px">${escapeHtml(f.name)}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px">
+                <div style="font-size:17px;font-weight:700;word-break:break-all">${escapeHtml(f.name)}</div>
+                <span class="del-btn" onclick="openDeleteModal(event, '${dateStr}', '${f.id}', '${escapeHtml(f.name).replace(/'/g, '&#39;')}', 'detail')">删除</span>
+              </div>
               <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px">
                 <span>${f.bagCount} 包 ｜ ${pkg} 元/kg</span>
                 <span style="color:#16a34a;font-weight:700">成本 ¥${Number(f.totalCost).toFixed(1)}</span>
@@ -1143,7 +1260,10 @@
         const s = day.settlement;
         sCard.classList.remove('hidden');
         sCard.innerHTML = `
-          <div style="font-size:15px;font-weight:700;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #e5e7eb">当日结算汇总</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #e5e7eb">
+            <span style="font-size:15px;font-weight:700">当日结算汇总</span>
+            <span class="del-btn" onclick="openDeleteSettlementModal('${dateStr}')">删除结算</span>
+          </div>
           <div style="display:flex;justify-content:space-between;font-size:14px;padding:4px 0"><span>工厂净重</span><span>${m.netKg.toFixed(1)} kg（${m.netJin.toFixed(1)} 斤）</span></div>
           <div style="display:flex;justify-content:space-between;font-size:14px;padding:4px 0"><span>卖厂收入（${s.factoryPricePerJin}元/斤）</span><span>¥${m.factoryIncome.toFixed(1)}</span></div>
           <div style="display:flex;justify-content:space-between;font-size:14px;padding:4px 0"><span>磕米补贴（${s.subsidyBags}袋 × ${s.subsidyPerBag}元）</span><span>+¥${m.subsidyIncome.toFixed(1)}</span></div>
