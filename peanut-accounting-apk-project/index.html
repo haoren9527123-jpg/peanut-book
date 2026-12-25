@@ -3,244 +3,386 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#16a34a" />
+  <meta name="theme-color" content="#ffffff" />
   <title>花生收购记账助手</title>
   <link rel="icon" href="icon.png" />
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      color-scheme: light;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-soft: #dcfce7;
+      --orange: #f97316;
+      --orange-soft: #fff7ed;
+      --red: #ef4444;
+      --red-soft: #fee2e2;
+      --bg: #f3f5f7;
+      --card: #ffffff;
+      --text: #111827;
+      --sub: #6b7280;
+      --border: #e5e7eb;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
     html, body {
       width: 100%;
       max-width: 100vw;
       overflow-x: hidden;
       margin: 0;
       padding: 0;
-      background: #f4f6f8;
-      color: #1f2937;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg) !important;
+      color: var(--text) !important;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
     }
     body {
-      padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     }
+
+    /* 顶部栏 */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
       background: #ffffff;
       padding-top: env(safe-area-inset-top, 0px);
-      height: calc(50px + env(safe-area-inset-top, 0px));
+      height: calc(52px + env(safe-area-inset-top, 0px));
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 700;
-      color: #111827;
-      border-bottom: 1px solid #e5e7eb;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
     }
     .topbar .back-btn {
       position: absolute;
-      left: 10px;
+      left: 8px;
       bottom: 8px;
       font-size: 15px;
-      color: #16a34a;
+      color: var(--green);
       font-weight: 600;
-      padding: 6px 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
       cursor: pointer;
+      transition: background 0.15s;
     }
+    .topbar .back-btn:active { background: var(--green-soft); }
+
     .container {
       width: 100%;
       max-width: 100%;
-      padding: 12px;
+      padding: 14px;
       overflow-x: hidden;
     }
     .hidden { display: none !important; }
+
+    /* 卡片 */
     .card {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 14px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
       margin-bottom: 12px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.045);
+      box-shadow: 0 2px 10px rgba(17, 24, 39, 0.045);
+      border: 1px solid rgba(229, 231, 235, 0.6);
       width: 100%;
       overflow: hidden;
     }
+
+    /* 日期胶囊 */
     .date-header { text-align: center; margin-bottom: 12px; }
     .date-pill {
-      background: #dcfce7;
-      color: #15803d;
+      background: var(--green-soft);
+      color: var(--green-dark);
       font-size: 14px;
-      font-weight: 600;
-      padding: 7px 16px;
+      font-weight: 700;
+      padding: 8px 18px;
       border-radius: 999px;
       display: inline-block;
       border: none;
+      outline: none;
     }
+    input[type="date"].date-pill {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* 首页顶部统计条 */
     .summary-strip {
-      background: #fff7ed;
+      background: var(--orange-soft);
       border: 1.5px solid #fdba74;
       color: #c2410c;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       text-align: center;
-      padding: 10px 8px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-      word-break: break-all;
+      padding: 12px 10px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      letter-spacing: 0.2px;
     }
+
+    /* 主按钮 */
     .btn-green {
       width: 100%;
-      background: #16a34a;
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
       color: #fff;
       font-size: 17px;
       font-weight: 700;
-      border-radius: 12px;
-      height: 48px;
+      border-radius: 14px;
+      height: 50px;
       border: none;
-      box-shadow: 0 4px 12px rgba(22,163,74,0.24);
+      box-shadow: 0 6px 14px rgba(22, 163, 74, 0.25);
       cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
     }
-    .btn-green:active { background: #15803d; }
-    .empty-card { text-align: center; padding: 36px 14px; color: #9ca3af; }
-    .empty-title { font-size: 16px; font-weight: 600; color: #4b5563; margin-bottom: 6px; }
-    .empty-desc { font-size: 13px; line-height: 1.6; }
+    .btn-green:active { transform: scale(0.985); opacity: 0.92; }
 
+    /* 空状态 */
+    .empty-card { text-align: center; padding: 40px 16px; color: #9ca3af; }
+    .empty-icon { font-size: 38px; margin-bottom: 10px; opacity: 0.7; }
+    .empty-title { font-size: 16px; font-weight: 700; color: #374151; margin-bottom: 6px; }
+    .empty-desc { font-size: 13px; line-height: 1.6; color: #6b7280; }
+
+    /* 农户卡片 */
     .farmer-card {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .farmer-card:active { transform: scale(0.99); background: #f9fafb; }
+    .farmer-left { min-width: 0; flex: 1; }
+    .farmer-name { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 5px; word-break: break-all; }
+    .farmer-sub { font-size: 13px; color: var(--sub); line-height: 1.4; word-break: break-all; }
+    .farmer-right { text-align: right; flex-shrink: 0; }
+    .farmer-cost { font-size: 19px; font-weight: 800; color: var(--green); margin-bottom: 6px; }
+    .action-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .edit-tag { font-size: 12px; color: #6b7280; background: #f3f4f6; padding: 3px 8px; border-radius: 6px; }
+    .del-btn {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--red);
+      background: var(--red-soft);
+      padding: 3px 10px;
+      border-radius: 6px;
       cursor: pointer;
     }
-    .farmer-left { min-width: 0; flex: 1; }
-    .farmer-name { font-size: 17px; font-weight: 700; color: #111827; margin-bottom: 4px; word-break: break-all; }
-    .farmer-sub { font-size: 12px; color: #6b7280; word-break: break-all; }
-    .farmer-right { text-align: right; flex-shrink: 0; }
-    .farmer-cost { font-size: 18px; font-weight: 700; color: #16a34a; margin-bottom: 4px; }
-    .action-row { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-size: 12px; }
-    .edit-tag { color: #9ca3af; }
-    .del-btn { color: #ef4444; padding: 2px 4px; }
+    .del-btn:active { opacity: 0.75; }
 
-    .row-line { display: flex; align-items: center; margin-bottom: 12px; width: 100%; }
-    .label { font-size: 15px; font-weight: 600; width: 52px; flex-shrink: 0; }
-    .section-title { font-size: 15px; font-weight: 700; margin: 10px 0; color: #111827; }
+    /* 表单 */
+    .row-line { display: flex; align-items: center; margin-bottom: 14px; width: 100%; }
+    .label { font-size: 15px; font-weight: 700; width: 52px; flex-shrink: 0; color: #374151; }
+    .section-title { font-size: 15px; font-weight: 700; margin: 12px 0 10px; color: var(--text); }
     .bag-row { display: flex; align-items: center; margin-bottom: 10px; width: 100%; }
-    .bag-label { font-size: 14px; width: 60px; color: #374151; flex-shrink: 0; }
+    .bag-label { font-size: 14px; font-weight: 600; width: 62px; color: #374151; flex-shrink: 0; }
     .input-box {
       flex: 1;
       min-width: 0;
       border: 1.5px solid #d1d5db;
-      border-radius: 10px;
-      height: 42px;
-      padding: 0 10px;
+      border-radius: 12px;
+      height: 44px;
+      padding: 0 12px;
       font-size: 16px;
+      font-weight: 600;
       background: #f9fafb;
-      color: #111827;
+      color: var(--text);
       outline: none;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
     }
-    .input-box:focus { border-color: #16a34a; background: #fff; }
-    .unit { font-size: 13px; color: #6b7280; margin-left: 6px; flex-shrink: 0; }
-    .del-bag { color: #ef4444; font-size: 18px; padding: 4px 8px; cursor: pointer; flex-shrink: 0; }
-    .add-bag-btn {
-      border: 1.5px dashed #9ca3af;
-      border-radius: 10px;
+    .input-box:focus {
+      border-color: var(--green);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+    }
+    .unit { font-size: 13px; color: var(--sub); margin-left: 6px; flex-shrink: 0; font-weight: 600; }
+    .del-bag {
+      color: var(--red);
+      background: var(--red-soft);
+      width: 30px;
+      height: 30px;
+      line-height: 30px;
       text-align: center;
-      padding: 11px;
+      border-radius: 8px;
       font-size: 15px;
-      color: #374151;
-      background: #fafafa;
-      margin: 8px 0 14px;
+      font-weight: 700;
+      margin-left: 8px;
       cursor: pointer;
+      flex-shrink: 0;
     }
-    .gross-tip { font-size: 12px; color: #f97316; font-weight: 600; margin-left: 8px; flex-shrink: 0; }
-    .stepper { display: flex; margin-left: 8px; border: 1.5px solid #d1d5db; border-radius: 8px; overflow: hidden; flex-shrink: 0; }
-    .step-btn { width: 34px; height: 38px; line-height: 36px; text-align: center; font-size: 19px; background: #f3f4f6; cursor: pointer; user-select: none; }
+    .add-bag-btn {
+      border: 1.5px dashed #16a34a;
+      border-radius: 12px;
+      text-align: center;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--green-dark);
+      background: #f0fdf4;
+      margin: 10px 0 16px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .add-bag-btn:active { background: var(--green-soft); }
+    .gross-tip { font-size: 12px; color: #ea580c; font-weight: 700; margin-left: 8px; flex-shrink: 0; }
+    .stepper {
+      display: flex;
+      margin-left: 8px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .step-btn {
+      width: 38px;
+      height: 40px;
+      line-height: 38px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      background: #f3f4f6;
+      cursor: pointer;
+      user-select: none;
+    }
+    .step-btn:active { background: #e5e7eb; }
     .step-btn:first-child { border-right: 1.5px solid #d1d5db; }
+
+    /* 添加页实时汇总条 */
     .summary-bar {
-      background: #f97316;
+      background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
       color: #fff;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 700;
       text-align: center;
-      padding: 12px 8px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-      box-shadow: 0 4px 12px rgba(249,115,22,0.22);
+      padding: 14px 10px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 14px rgba(234, 88, 12, 0.22);
     }
-    .summary-sub { font-size: 12px; font-weight: 400; margin-top: 4px; opacity: 0.94; }
+    .summary-sub { font-size: 12px; font-weight: 500; margin-top: 4px; opacity: 0.95; }
 
+    /* 结算页 */
     .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .card-title { font-size: 15px; font-weight: 700; color: #111827; margin-bottom: 10px; }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
     .card-head .card-title { margin-bottom: 0; }
-    .edit-link { font-size: 13px; color: #2563eb; cursor: pointer; }
-    .inline-form { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-    .input-mini { width: 78px; min-width: 0; height: 40px; border: 1.5px solid #d1d5db; border-radius: 10px; padding: 0 8px; font-size: 15px; background: #f9fafb; }
-    .formula-text { font-size: 13px; color: #374151; }
-    .weigh-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 5px; width: 100%; }
-    .weigh-item { flex: 1; min-width: 0; }
-    .mini-label { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
-    .input-weigh { width: 100%; min-width: 0; height: 40px; border: 1.5px solid #d1d5db; border-radius: 10px; padding: 0 6px; font-size: 15px; background: #f9fafb; }
-    .op { font-size: 16px; font-weight: 700; padding-bottom: 9px; color: #4b5563; flex-shrink: 0; }
-    .weigh-result { text-align: right; min-width: 72px; flex-shrink: 0; padding-bottom: 2px; }
-    .net-kg { font-size: 14px; font-weight: 700; color: #16a34a; }
-    .net-jin { font-size: 11px; color: #6b7280; }
-
-    .gradient-card {
-      background: linear-gradient(135deg, #16a34a 0%, #65a30d 45%, #f97316 100%);
-      color: #fff;
-      border-radius: 16px;
-      padding: 16px 12px;
-      margin-bottom: 12px;
-      text-align: center;
-      box-shadow: 0 6px 18px rgba(22,163,74,0.22);
+    .edit-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: #2563eb;
+      background: #eff6ff;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
     }
-    .result-profit { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
-    .result-sub { font-size: 12px; opacity: 0.95; }
-    .result-sub-tip { font-size: 11px; opacity: 0.86; margin-top: 4px; }
+    .edit-link:active { opacity: 0.75; }
+    .inline-form { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .input-mini {
+      width: 84px;
+      min-width: 0;
+      height: 42px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      padding: 0 10px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      background: #f9fafb;
+      outline: none;
+    }
+    .input-mini:focus { border-color: var(--green); background: #fff; }
+    .formula-text { font-size: 14px; color: #374151; font-weight: 600; }
+    .weigh-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; width: 100%; }
+    .weigh-item { flex: 1; min-width: 0; }
+    .mini-label { font-size: 12px; color: var(--sub); margin-bottom: 4px; font-weight: 600; }
+    .input-weigh {
+      width: 100%;
+      min-width: 0;
+      height: 42px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      padding: 0 8px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      background: #f9fafb;
+      outline: none;
+    }
+    .input-weigh:focus { border-color: var(--green); background: #fff; }
+    .op { font-size: 18px; font-weight: 700; padding-bottom: 10px; color: #4b5563; flex-shrink: 0; }
+    .weigh-result { text-align: right; min-width: 78px; flex-shrink: 0; padding-bottom: 3px; }
+    .net-kg { font-size: 15px; font-weight: 800; color: var(--green); }
+    .net-jin { font-size: 12px; color: var(--sub); font-weight: 600; }
 
+    /* 渐变结果卡 */
+    .gradient-card {
+      background: linear-gradient(135deg, #16a34a 0%, #65a30d 50%, #f97316 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px 14px;
+      margin-bottom: 14px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.22);
+    }
+    .result-profit { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .result-sub { font-size: 13px; opacity: 0.96; font-weight: 500; }
+    .result-sub-tip { font-size: 11px; opacity: 0.88; margin-top: 5px; }
+
+    /* 统计页 */
     .month-picker {
       width: 100%;
       background: #fff;
-      border: none;
+      border: 1px solid var(--border);
       text-align: center;
-      padding: 11px;
-      border-radius: 12px;
+      padding: 12px;
+      border-radius: 14px;
       font-size: 16px;
       font-weight: 700;
       margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-      color: #111827;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      color: var(--text);
+      outline: none;
     }
-    .hero-label { font-size: 14px; opacity: 0.92; }
-    .hero-value { font-size: 30px; font-weight: 800; margin: 6px 0 12px; }
+    .hero-label { font-size: 14px; opacity: 0.92; font-weight: 600; }
+    .hero-value { font-size: 32px; font-weight: 800; margin: 6px 0 14px; letter-spacing: 0.5px; }
     .hero-sub-row { display: flex; justify-content: space-around; align-items: center; border-top: 1px solid rgba(255,255,255,0.32); padding-top: 12px; }
     .hero-sub-item { flex: 1; min-width: 0; }
     .divider { width: 1px; height: 28px; background: rgba(255,255,255,0.32); }
-    .sub-label { font-size: 12px; opacity: 0.88; }
-    .sub-val { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .sub-label { font-size: 12px; opacity: 0.9; }
+    .sub-val { font-size: 16px; font-weight: 700; margin-top: 3px; }
 
-    .table-card { padding: 6px 10px; }
-    .table-row { display: flex; align-items: center; padding: 11px 2px; font-size: 13px; }
-    .table-header { font-weight: 700; color: #4b5563; border-bottom: 1.5px solid #e5e7eb; }
-    .table-body { border-bottom: 1px solid #f3f4f6; cursor: pointer; }
+    .table-card { padding: 6px 12px; }
+    .table-row { display: flex; align-items: center; padding: 13px 2px; font-size: 14px; }
+    .table-header { font-weight: 700; color: #4b5563; border-bottom: 1.5px solid var(--border); font-size: 13px; }
+    .table-body { border-bottom: 1px solid #f3f4f6; cursor: pointer; transition: background 0.12s; }
+    .table-body:active { background: #f9fafb; }
     .table-body:last-child { border-bottom: none; }
-    .col-date { width: 19%; }
-    .col-num { width: 27%; text-align: center; color: #374151; }
-    .col-profit { width: 27%; text-align: right; font-weight: 700; }
-    .unsettled-tag { font-size: 10px; color: #d97706; background: #fef3c7; padding: 1px 4px; border-radius: 4px; display: inline-block; margin-top: 2px; }
-    .pos { color: #16a34a; }
-    .neg { color: #ef4444; }
+    .col-date { width: 20%; font-weight: 600; }
+    .col-num { width: 26%; text-align: center; color: #374151; }
+    .col-profit { width: 28%; text-align: right; font-weight: 800; }
+    .unsettled-tag { font-size: 10px; color: #b45309; background: #fef3c7; padding: 1px 5px; border-radius: 4px; display: inline-block; margin-top: 2px; font-weight: 600; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
 
+    /* 底部导航栏 */
     .tabbar {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
       padding-bottom: env(safe-area-inset-bottom, 0px);
-      height: calc(58px + env(safe-area-inset-bottom, 0px));
-      background: #fff;
-      border-top: 1px solid #e5e7eb;
+      height: calc(60px + env(safe-area-inset-bottom, 0px));
+      background: #ffffff;
+      border-top: 1px solid var(--border);
       display: flex;
       z-index: 30;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.03);
     }
     .tab-item {
       flex: 1;
@@ -249,25 +391,95 @@
       align-items: center;
       justify-content: center;
       font-size: 12px;
-      color: #8a94a6;
+      color: #6b7280;
       cursor: pointer;
+      transition: color 0.15s;
     }
-    .tab-item.active { color: #16a34a; font-weight: 700; }
-    .tab-icon { font-size: 20px; line-height: 1.1; margin-bottom: 2px; }
+    .tab-item.active { color: var(--green); font-weight: 700; }
+    .tab-icon { font-size: 21px; line-height: 1.15; margin-bottom: 2px; }
 
+    /* 轻提示 Toast */
     .toast {
       position: fixed;
-      top: 50%;
+      top: 46%;
       left: 50%;
       transform: translate(-50%, -50%);
-      background: rgba(17,24,39,0.88);
+      background: rgba(17, 24, 39, 0.9);
       color: #fff;
-      padding: 10px 18px;
-      border-radius: 10px;
+      padding: 11px 20px;
+      border-radius: 12px;
       font-size: 14px;
-      z-index: 999;
+      font-weight: 600;
+      z-index: 1200;
       pointer-events: none;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      white-space: nowrap;
     }
+
+    /* 纯中文自定义弹窗 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1100;
+      padding: 24px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 320px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px 18px 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      text-align: center;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .modal-desc {
+      font-size: 14px;
+      color: #4b5563;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .modal-input {
+      width: 100%;
+      height: 44px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 17px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      background: #f9fafb;
+      outline: none;
+      margin-bottom: 16px;
+    }
+    .modal-input:focus { border-color: var(--green); background: #fff; }
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+    }
+    .modal-btn {
+      flex: 1;
+      height: 44px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    .modal-btn:active { opacity: 0.85; transform: scale(0.98); }
+    .btn-cancel { background: #f3f4f6; color: #374151; }
+    .btn-danger { background: var(--red); color: #ffffff; }
+    .btn-primary { background: var(--green); color: #ffffff; }
   </style>
 </head>
 <body>
@@ -331,7 +543,7 @@
     <div class="card">
       <div class="card-head">
         <span class="card-title">磕米补贴（收入）</span>
-        <span class="edit-link" onclick="editDefaultSubsidy()">修改默认</span>
+        <span class="edit-link" onclick="openSubsidyModal()">修改默认</span>
       </div>
       <div class="inline-form">
         <input id="subsidyBags" class="input-mini" type="number" step="1" inputmode="decimal" placeholder="袋数" oninput="recalcSettle()" />
@@ -376,7 +588,7 @@
     <button class="btn-green" onclick="saveSettlement()">保存今日结算</button>
   </div>
 
-  <!-- 4. 每日月度统计页（固定4列，无补贴列，无备份按钮） -->
+  <!-- 4. 每日月度统计页（固定4列） -->
   <div id="view-stats" class="container hidden">
     <input id="statsMonthInput" type="month" class="month-picker" onchange="loadStats(this.value)" />
     <div class="gradient-card">
@@ -432,6 +644,31 @@
     </div>
   </div>
 
+  <!-- 纯中文确认删除弹窗 -->
+  <div id="deleteModal" class="modal-mask hidden" onclick="closeDeleteModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">确认删除</div>
+      <div class="modal-desc" id="deleteModalDesc">确定要删除这一家的收货记录吗？</div>
+      <div class="modal-btns">
+        <button class="modal-btn btn-cancel" onclick="closeDeleteModal()">取消</button>
+        <button class="modal-btn btn-danger" onclick="confirmDeleteFarmer()">确定删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 纯中文修改默认补贴弹窗 -->
+  <div id="subsidyModal" class="modal-mask hidden" onclick="closeSubsidyModal()">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title">修改默认磕米补贴</div>
+      <div class="modal-desc">输入新的默认单价（元/袋），以后新日期会自动使用这个金额</div>
+      <input id="subsidyModalInput" class="modal-input" type="number" step="0.1" inputmode="decimal" placeholder="例如：5" />
+      <div class="modal-btns">
+        <button class="modal-btn btn-cancel" onclick="closeSubsidyModal()">取消</button>
+        <button class="modal-btn btn-primary" onclick="confirmDefaultSubsidy()">保存</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -443,6 +680,8 @@
     let editFarmerId = null;
     let bagValues = [''];
     let currentSubsidyPerBag = 5;
+    let pendingDelete = null;
+    let toastTimer = null;
 
     function roundTo(num, dec) {
       const n = Number(num);
@@ -515,7 +754,8 @@
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 1500);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 1500);
     }
 
     function showView(viewId, title, showBack, showTabs) {
@@ -525,6 +765,7 @@
       document.getElementById('pageTitle').textContent = title;
       document.getElementById('backBtn').classList.toggle('hidden', !showBack);
       document.getElementById('tabbar').classList.toggle('hidden', !showTabs);
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function switchTab(tab) {
@@ -554,6 +795,10 @@
       else switchTab('index');
     }
 
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
     // ---------- Page 1: Index ----------
     function loadIndex() {
       const today = getTodayStr();
@@ -564,33 +809,40 @@
         `共 ${p.farmerCount} 家 · ${p.totalBags} 包 · ${p.totalJin.toFixed(1)} 斤 · ¥${p.totalCost.toFixed(1)}`;
       const listEl = document.getElementById('farmerList');
       if (day.farmers.length === 0) {
-        listEl.innerHTML = `<div class="card empty-card"><div class="empty-title">今天还没有收货记录</div><div class="empty-desc">点击下方“+ 添加农户”开始今天记账<br/>第二天打开会自动切换到新日期</div></div>`;
+        listEl.innerHTML = `<div class="card empty-card"><div class="empty-icon">🥜</div><div class="empty-title">今天还没有收货记录</div><div class="empty-desc">点击下方“+ 添加农户”开始今天记账<br/>第二天打开会自动切换到新日期</div></div>`;
         return;
       }
       listEl.innerHTML = day.farmers.map(f => `
         <div class="card farmer-card" onclick="openEditFarmer('${today}', '${f.id}')">
           <div class="farmer-left">
             <div class="farmer-name">${escapeHtml(f.name)}</div>
-            <div class="farmer-sub">${f.bagCount} 包 · ${Number(f.totalJin).toFixed(1)} 斤${f.dirtJin > 0 ? ' (已除土' + f.dirtJin + '斤)' : ''} · ${f.pricePerJin}元/斤</div>
+            <div class="farmer-sub">${f.bagCount} 包 · ${Number(f.totalJin).toFixed(1)} 斤${f.dirtJin > 0 ? ' (除土' + f.dirtJin + '斤)' : ''} · ${f.pricePerJin}元/斤</div>
           </div>
           <div class="farmer-right">
             <div class="farmer-cost">¥${Number(f.totalCost).toFixed(1)}</div>
             <div class="action-row">
-              <span class="edit-tag">点击修改</span>
-              <span class="del-btn" onclick="deleteFarmer(event, '${today}', '${f.id}')">删除</span>
+              <span class="edit-tag">修改</span>
+              <span class="del-btn" onclick="openDeleteModal(event, '${today}', '${f.id}', '${escapeHtml(f.name).replace(/'/g, '&#39;')}')">删除</span>
             </div>
           </div>
         </div>
       `).join('');
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
-
-    function deleteFarmer(e, dateStr, id) {
+    // 纯中文删除确认弹窗
+    function openDeleteModal(e, dateStr, id, name) {
       e.stopPropagation();
-      if (!confirm('确定要删除这一家的收货记录吗？')) return;
+      pendingDelete = { dateStr, id };
+      document.getElementById('deleteModalDesc').textContent = `确定要删除「${name}」的收货记录吗？删除后无法恢复。`;
+      document.getElementById('deleteModal').classList.remove('hidden');
+    }
+    function closeDeleteModal() {
+      pendingDelete = null;
+      document.getElementById('deleteModal').classList.add('hidden');
+    }
+    function confirmDeleteFarmer() {
+      if (!pendingDelete) return;
+      const { dateStr, id } = pendingDelete;
       const all = getAllRecords();
       if (all[dateStr]) {
         all[dateStr].farmers = all[dateStr].farmers.filter(f => String(f.id) !== String(id));
@@ -599,6 +851,7 @@
         loadIndex();
         showToast('已删除');
       }
+      closeDeleteModal();
     }
 
     // ---------- Page 2: Add / Edit ----------
@@ -646,7 +899,7 @@
       `).join('');
       if (focusLast) {
         const el = document.getElementById(`bagInput_${bagValues.length - 1}`);
-        if (el) setTimeout(() => el.focus(), 50);
+        if (el) setTimeout(() => el.focus(), 60);
       }
     }
     function updateBag(i, val) { bagValues[i] = val; recalcAdd(); }
@@ -744,14 +997,23 @@
       recalcSettle();
     }
 
-    function editDefaultSubsidy() {
-      const input = prompt('请输入新的默认磕米补贴单价（元/袋）：', String(currentSubsidyPerBag));
-      if (input === null) return;
-      const v = parseFloat(input);
+    // 纯中文修改默认补贴弹窗
+    function openSubsidyModal() {
+      const inp = document.getElementById('subsidyModalInput');
+      inp.value = String(currentSubsidyPerBag);
+      document.getElementById('subsidyModal').classList.remove('hidden');
+      setTimeout(() => inp.focus(), 60);
+    }
+    function closeSubsidyModal() {
+      document.getElementById('subsidyModal').classList.add('hidden');
+    }
+    function confirmDefaultSubsidy() {
+      const v = parseFloat(document.getElementById('subsidyModalInput').value);
       if (!isFinite(v) || v < 0) { showToast('请输入有效金额'); return; }
       currentSubsidyPerBag = r2(v);
       setDefaultSubsidy(currentSubsidyPerBag);
       recalcSettle();
+      closeSubsidyModal();
       showToast(`默认已改为 ${currentSubsidyPerBag} 元/袋`);
     }
 
